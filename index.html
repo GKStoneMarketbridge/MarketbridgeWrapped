@@ -29,12 +29,17 @@ body{display:flex;justify-content:center;place-items:initial;color:#fff}
 .pv .roompill i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#72D21E;margin-right:8px}
 
 /* the mirrored deck */
-#v-mirror{display:none;margin:0 -20px;align-items:center;flex-direction:column}
+#v-mirror{display:none;margin:0 -20px;align-items:stretch;flex-direction:column}
 #v-mirror.on{display:flex}
-#phone{width:min(100vw,calc((100svh - 70px) * .5625));margin:0 auto;pointer-events:none;border-radius:0;box-shadow:none}
+#app.mirror{max-width:none}
+#app.mirror>header{display:none}
+#app.mirror>main{padding:0;justify-content:stretch}
+#app.mirror #v-mirror{margin:0;flex:1}
+#phone{width:100vw;height:100dvh;aspect-ratio:auto;margin:0;pointer-events:none;border-radius:0!important;box-shadow:none;border:0}
+#scoreIn{position:absolute;z-index:25;left:4cqw;top:6cqw;background:#fff;color:#030E57;border-radius:5cqw;padding:.9cqw 2.6cqw;font-size:3.1cqw;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #phone .slide.qz:not(.revealed):not(.locked) .opt{pointer-events:auto;cursor:pointer}
 #phone .slide.locked:not(.revealed) .opt:not(.picked){opacity:.6}
-#toast{position:fixed;left:50%;top:64px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:50;border-radius:18px;padding:12px 20px;color:#000;font:italic 900 22px/1.05 var(--head);text-transform:uppercase;text-align:center;transition:opacity .25s,transform .25s;max-width:90vw}
+#toast{position:fixed;left:50%;top:14vw;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:50;border-radius:18px;padding:12px 20px;color:#000;font:italic 900 22px/1.05 var(--head);text-transform:uppercase;text-align:center;transition:opacity .25s,transform .25s;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast small{display:block;font:800 15px var(--font);text-transform:none;font-style:normal;margin-top:4px}
 #toast.ok{background:#72D21E}#toast.no{background:#FF2C84}#toast.none{background:#E8E5DE}
@@ -68,6 +73,7 @@ body{display:flex;justify-content:center;place-items:initial;color:#fff}
     <section id="v-mirror" aria-label="Marketbridge Wrapped, following the big screen">
       <div class="phone" id="phone">
         <div class="progress" id="progress" aria-hidden="true"></div>
+        <div id="scoreIn" hidden>0 pts</div>
         <div class="tag" id="tag"></div>
         <div class="brand">© 2026 Marketbridge</div><div class="pg" id="pg"></div>
         <div class="hint" id="hint"></div>
@@ -97,9 +103,10 @@ body{display:flex;justify-content:center;place-items:initial;color:#fff}
   function key() { return "wrapped-score-" + room; }
   function load() { try { var s = JSON.parse(localStorage.getItem(key())); if (s) save = s; } catch (e) {} }
   function persist() { try { localStorage.setItem(key(), JSON.stringify(save)); } catch (e) {} }
-  function showScore() { var s = $("score"); s.hidden = false; s.textContent = save.score.toLocaleString("en-GB") + " pts"; }
+  function showScore() { var t = save.score.toLocaleString("en-GB") + " pts"; var s = $("score"); s.hidden = false; s.textContent = t; var i = $("scoreIn"); i.hidden = false; i.textContent = t; }
   function view(id) {
     ["join", "wait", "mirror"].forEach(function (v) { $("v-" + v).classList.toggle("on", v === id); });
+    $("app").classList.toggle("mirror", id === "mirror");
     if (id !== "mirror") $("endSheet").classList.remove("on");
   }
   function toast(cls, title, sub) {
